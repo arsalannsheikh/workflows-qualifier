@@ -252,6 +252,7 @@ td.co span{font-size:13.5px;color:var(--ink-3)}
 .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--midnight);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
 .steps b{display:block;font-family:var(--f-display);font-size:16px;font-weight:800;line-height:1.3;padding-top:3px}
 .steps p{margin-top:2px;font-size:14.5px;color:var(--ink-2)}
+/* flow diagram */
 .canvas{border:1px solid var(--rule);border-radius:var(--r-2);background-color:var(--wash);background-image:radial-gradient(#cfd5e8 1px,transparent 1px);background-size:18px 18px;padding:28px 14px;overflow-x:auto}
 .dg{display:flex;flex-direction:column;align-items:center;min-width:560px;margin:0 auto}
 .vl{width:0;height:22px;border-left:1.5px solid #9aa3b8;flex:none}
@@ -426,6 +427,7 @@ td.co span{font-size:13.5px;color:var(--ink-3)}
     </div>
   </div>
 
+  <!-- Workflows -->
   <div id="tabW" role="tabpanel" aria-labelledby="t-W" class="panel" hidden><div class="wfstack" id="wfRoot"></div></div>
 </div>
 
@@ -443,13 +445,10 @@ td.co span{font-size:13.5px;color:var(--ink-3)}
 
 <script>
 const CONFIG = {
-  qualifierUrl: "https://hook.arsalansheikh.com/webhook/qualifier",   // replace with your n8n webhook host
+  qualifierUrl: "https://hook.arsalansheikh.com/webhook/qualifier",
   leadBaseUrl:  "https://hook.arsalansheikh.com/webhook",
   leadKey: ""
 };
-// Public visitors get demo mode: sample data, local scoring, nothing is sent anywhere.
-// The private address /live (protected by Cloudflare Access) calls the real n8n workflows.
-const DEMO = !/^\/live(\/|$)/.test(location.pathname);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = u => /^https?:\/\//i.test(String(u||"")) ? String(u) : "";
@@ -461,7 +460,7 @@ const usd = n => (n === "" || n == null || isNaN(Number(n))) ? "—" : "$" + Num
   const h = items.map(t => `<span class="chip-m"><i></i>${t}</span>`).join("");
   $("marquee").innerHTML = h + h;
 })();
-function setConn(s){ const c = $("conn"); c.dataset.s = s; $("connText").textContent = DEMO ? "Demo mode · sample data" : s === "ok" ? "n8n workflow responding" : s === "down" ? "n8n workflow not reachable" : "n8n workflow"; }
+function setConn(s){ const c = $("conn"); c.dataset.s = s; $("connText").textContent = s === "ok" ? "n8n workflow responding" : s === "down" ? "n8n workflow not reachable" : "n8n workflow"; }
 
 /* Tabs */
 function moveInd(){ const a = document.querySelector('.tab[aria-selected="true"]'), i = $("ind"); i.style.width = a.offsetWidth + "px"; i.style.transform = `translateX(${a.offsetLeft - 4}px)`; }
@@ -612,7 +611,6 @@ form.addEventListener("submit", async e => {
   last = payload;
   submitBtn.disabled = true; submitBtn.textContent = "Scoring…";
   try {
-    if (DEMO) { await new Promise(r => setTimeout(r, 400)); renderQ(scoreLocally(payload), "Scored in your browser · demo mode, nothing was sent", payload); return; }
     const res = await fetch(CONFIG.qualifierUrl, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
     const data = await res.json(); setConn("ok");
     if (!res.ok || data.ok === false) { const m = (data.details && data.details.join(" ")) || data.error || "The workflow rejected this request."; $("resQ").innerHTML = `<div class="note bad" role="alert" style="margin:0">${esc(m)}</div>`; }
@@ -624,7 +622,12 @@ form.addEventListener("submit", async e => {
 /* Clay tab */
 const TAGS = { "Matched":["fit","Matched"], "Human review":["review","Human review"], "Needs info":["info","Needs info"], "Not a fit":["","Not a fit"], "Imported":["done","In HubSpot"] };
 const VIEWS = ["All","Matched","Human review","Needs info","Not a fit","Imported"];
-const SAMPLE = [{"domain": "northwind-labs.example", "company_name": "Northwind Labs", "industry": "Software Development", "employees": 120, "stage": "series_a", "company_type": "tech", "tam": 90000, "ltv": 24000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "2/2", "abm": "0/2", "revops": "2/2", "result": "Fit: Outbound + RevOps", "status": "Matched", "recommended_lines": "Outbound, RevOps", "notes": "", "contact_name": "Alex Morgan", "contact_title": "Head of Revenue Operations", "contact_email": "alex@northwind-labs.example", "contact_linkedin": ""}, {"domain": "brightpath-analytics.example", "company_name": "Brightpath Analytics", "industry": "Data Infrastructure", "employees": 45, "stage": "seed", "company_type": "tech", "tam": 60000, "ltv": 18000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "2/2", "abm": "0/2", "revops": "2/2", "result": "Fit: Outbound + RevOps", "status": "Matched", "recommended_lines": "Outbound, RevOps", "notes": "AI estimate, low confidence: verify before outreach", "contact_name": "Priya Shah", "contact_title": "VP Growth", "contact_email": "priya@brightpath-analytics.example", "contact_linkedin": ""}, {"domain": "cedarline-consulting.example", "company_name": "Cedarline Consulting", "industry": "IT Services and IT Consulting", "employees": 85, "stage": "", "company_type": "service", "tam": 30000, "ltv": 40000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "2/2", "abm": "0/2", "revops": "2/2", "result": "Fit: Outbound + RevOps", "status": "Matched", "recommended_lines": "Outbound, RevOps", "notes": "", "contact_name": "Jordan Lee", "contact_title": "Director of Marketing", "contact_email": "jordan@cedarline-consulting.example", "contact_linkedin": ""}, {"domain": "harborpine.example", "company_name": "Harbor & Pine Software", "industry": "Software Development", "employees": 230, "stage": "series_b", "company_type": "tech", "tam": 18000, "ltv": 120000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "1/2", "abm": "2/2", "revops": "2/2", "result": "Fit: ABM + RevOps", "status": "Matched", "recommended_lines": "ABM, RevOps", "notes": "AI estimate, low confidence: verify before outreach", "contact_name": "Sam Rivera", "contact_title": "Head of Revenue Operations", "contact_email": "sam@harborpine.example", "contact_linkedin": ""}, {"domain": "lumen-freight.example", "company_name": "Lumen Freight", "industry": "Logistics Software", "employees": 60, "stage": "series_c", "company_type": "tech", "tam": 250000, "ltv": 9000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "2/2", "abm": "0/2", "revops": "2/2", "result": "Fit: Outbound + RevOps", "status": "Matched", "recommended_lines": "Outbound, RevOps", "notes": "", "contact_name": "Taylor Kim", "contact_title": "Growth Marketing Director", "contact_email": "taylor@lumen-freight.example", "contact_linkedin": ""}, {"domain": "quillstack.example", "company_name": "Quillstack", "industry": "Developer Tools", "employees": 14, "stage": "bootstrapped", "company_type": "tech", "tam": 400000, "ltv": 3000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "1/2", "abm": "0/2", "revops": "1/2", "result": "Not a fit yet", "status": "Not a fit", "recommended_lines": "", "notes": "", "contact_name": "", "contact_title": "", "contact_email": "", "contact_linkedin": ""}, {"domain": "atlaspeak-partners.example", "company_name": "Atlas Peak Partners", "industry": "Management Consulting", "employees": 70, "stage": "", "company_type": "service", "tam": 20000, "ltv": 60000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "1/2", "abm": "1/2", "revops": "2/2", "result": "Needs human review", "status": "Human review", "recommended_lines": "RevOps", "notes": "AI estimate: TAM within 15% of the 20k boundary", "contact_name": "", "contact_title": "", "contact_email": "", "contact_linkedin": ""}, {"domain": "meridian-health.example", "company_name": "Meridian Health Tech", "industry": "Healthcare Software", "employees": 500, "stage": "series_d_plus", "company_type": "tech", "tam": 35000, "ltv": 80000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "2/2", "abm": "1/2", "revops": "1/2", "result": "Fit: Outbound", "status": "Matched", "recommended_lines": "Outbound", "notes": "", "contact_name": "", "contact_title": "", "contact_email": "", "contact_linkedin": ""}, {"domain": "stonebridge-studio.example", "company_name": "Stonebridge Studio", "industry": "Design Services", "employees": 9, "stage": "", "company_type": "service", "tam": 8000, "ltv": 2500, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "0/2", "abm": "1/2", "revops": "1/2", "result": "Not a fit yet", "status": "Not a fit", "recommended_lines": "", "notes": "", "contact_name": "", "contact_title": "", "contact_email": "", "contact_linkedin": ""}, {"domain": "fernhill-payments.example", "company_name": "Fernhill Payments", "industry": "Financial Software", "employees": 32, "stage": "seed", "company_type": "tech", "tam": 21000, "ltv": 52000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "2/2", "abm": "1/2", "revops": "2/2", "result": "Needs human review", "status": "Human review", "recommended_lines": "Outbound, RevOps", "notes": "AI estimate: TAM within 15% of the 20k boundary", "contact_name": "", "contact_title": "", "contact_email": "", "contact_linkedin": ""}, {"domain": "orchard-metrics.example", "company_name": "Orchard Metrics", "industry": "Analytics Software", "employees": 25, "stage": "", "company_type": "tech", "tam": "", "ltv": 12000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "1/2", "abm": "0/2", "revops": "1/2", "result": "Needs more info", "status": "Needs info", "recommended_lines": "", "notes": "Missing: tam", "contact_name": "", "contact_title": "", "contact_email": "", "contact_linkedin": ""}, {"domain": "copperleaf-cloud.example", "company_name": "Copperleaf Cloud", "industry": "Cloud Services", "employees": 150, "stage": "", "company_type": "service", "tam": 75000, "ltv": 15000, "tam_source": "sample", "tam_confidence": "low", "ltv_confidence": "low", "evidence_url": "", "outbound": "2/2", "abm": "0/2", "revops": "2/2", "result": "Fit: Outbound + RevOps", "status": "Imported", "recommended_lines": "Outbound, RevOps", "notes": "", "contact_name": "Morgan Ellis", "contact_title": "Head of Revenue Operations", "contact_email": "morgan@copperleaf-cloud.example", "contact_linkedin": ""}];
+const SAMPLE = [
+  {domain:"techcrunch.com",company_name:"TechCrunch",industry:"Software Development",employees:51,stage:"",company_type:"tech",tam:50000,ltv:30000,tam_source:"ai",tam_confidence:"low",ltv_confidence:"low",evidence_url:"https://techcrunch.com/advertise/",outbound:"2/2",abm:"0/2",revops:"1/2",result:"Fit: Outbound",status:"Matched",recommended_lines:"Outbound",notes:"AI estimate, low confidence: verify before outreach"},
+  {domain:"saragossa.io",company_name:"Saragossa",industry:"IT Services and IT Consulting",employees:51,stage:"",company_type:"service",tam:25000,ltv:150000,tam_source:"ai",tam_confidence:"low",ltv_confidence:"low",evidence_url:"https://saragossa.io/",outbound:"2/2",abm:"1/2",revops:"2/2",result:"Fit: Outbound + RevOps",status:"Matched",recommended_lines:"Outbound, RevOps",notes:""},
+  {domain:"micro1.ai",company_name:"micro1",industry:"Software Development",employees:51,stage:"series_b",company_type:"tech",tam:19000,ltv:1500000,tam_source:"ai",tam_confidence:"low",ltv_confidence:"low",evidence_url:"https://www.micro1.ai/series-a",outbound:"1/2",abm:"2/2",revops:"2/2",result:"Needs human review",status:"Human review",recommended_lines:"ABM, RevOps",notes:"AI estimate: TAM within 15% of the 20k boundary"},
+  {domain:"twine.net",company_name:"Twine",industry:"Software Development",employees:11,stage:"seed",company_type:"tech",tam:25000000,ltv:1500,tam_source:"ai",tam_confidence:"low",ltv_confidence:"low",evidence_url:"",outbound:"1/2",abm:"0/2",revops:"1/2",result:"Not a fit yet",status:"Not a fit",recommended_lines:"",notes:""}
+];
 let leads = [], view = "All", picked = null; const ticked = new Set();
 const tagHTML = l => { const [c,t] = TAGS[l.status] || ["", l.status || "—"]; return `<span class="tag ${c}">${esc(t)}</span>`; };
 function leadView(l){
@@ -706,11 +709,10 @@ function setLeads(list, meta){
 }
 function pullErr(m){ $("pullErr").hidden = !m; $("pullErr").textContent = m || ""; }
 const key = () => CONFIG.leadKey || $("leadKey").value.trim();
-const hdr = () => ({ "x-lead-key": key(), "ngrok-skip-browser-warning":"true" });
+const hdr = () => ({ "x-lead-key": key() });
 const plain = e => (e && e.message && !/Failed to fetch|NetworkError|Load failed/i.test(e.message)) ? e.message : "Couldn't reach the n8n workflow. Check that it is running and published, then try again.";
 async function pull(){
   pullErr(""); $("importMsg").hidden = true;
-  if (DEMO) { setLeads(SAMPLE.map(x => ({...x})), SAMPLE.length + " sample leads · synthetic data"); return; }
   if (!key()) { pullErr("Enter the passcode first. It's the key set in the Lead Finder workflow."); $("leadKey").focus(); return; }
   const b = $("pullBtn"); b.disabled = true; b.textContent = "Pulling…";
   $("tblWrap").hidden = true; $("none").hidden = false; $("none").innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
@@ -730,11 +732,6 @@ $("importBtn").addEventListener("click", async () => {
   const m = $("importMsg"); m.hidden = true; pullErr("");
   const b = $("importBtn"); b.disabled = true; b.textContent = "Adding…";
   try {
-    if (DEMO) {
-      await new Promise(r => setTimeout(r, 600));
-      const n = ticked.size; leads = leads.map(l => ticked.has(l.domain) ? {...l, status:"Imported"} : l); ticked.clear();
-      m.className = "note good"; m.textContent = `Demo: ${n} ${n === 1 ? "company" : "companies"} marked as added. Nothing was sent to HubSpot or Slack.`; m.hidden = false; draw(); return;
-    }
     const res = await fetch(CONFIG.leadBaseUrl.replace(/\/$/,"") + "/lead-finder-import", { method:"POST", headers:{...hdr(),"Content-Type":"application/json"}, body:JSON.stringify({ domains }) });
     const data = await res.json();
     if (!res.ok || data.ok === false) throw new Error(data.error || "HubSpot didn't accept the import.");
@@ -829,11 +826,10 @@ const wfCard = w => `<article class="card lift">
   <div class="wf-b">
     <div class="wf-t">Tools used</div><div class="tools">${w.tools.map(t => `<span class="tool">${ico(t)}${esc(t)}</span>`).join("")}</div>
     <div class="wf-t">How it works</div>
-    <div class="wfgrid"><ol class="steps">${w.steps.map(x => `<li><b>${esc(x[0])}</b><p>${esc(x[1])}</p></li>`).join("")}</ol>${diagram(w.rows)}</div>
+    <div class="wfgrid"><ol class="steps">${w.steps.map(s => `<li><b>${esc(s[0])}</b><p>${esc(s[1])}</p></li>`).join("")}</ol>${diagram(w.rows)}</div>
   </div></article>`;
 $("wfRoot").innerHTML = `<section class="card lift wf-intro"><h2>Workflows behind this tool</h2><p>Three n8n workflows share one set of scoring rules built from Workflows.io's published criteria. Each shows its tools, its steps and its flow.</p></section>` + WF.map(wfCard).join("");
 
-if (DEMO) setConn("ok");
 draw();
 </script>
 </body>
