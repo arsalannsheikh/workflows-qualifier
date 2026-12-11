@@ -189,7 +189,7 @@ details.rules ul{margin:10px 0 0 18px;font-size:14px;color:var(--ink-2);display:
 .pw{display:flex;align-items:center;gap:8px}
 .pw label{font-size:14px;color:var(--ink-2)}
 .pw input{width:170px;min-height:46px}
-.pull .btn-main{flex:none}
+.pull .btn-main{flex:none} .pull .btn-ic{flex:none;width:46px;padding:0;font-size:22px;line-height:1}
 .views{display:flex;flex-wrap:wrap;gap:6px;padding:16px 24px 14px;border-bottom:1px solid var(--rule)}
 .v{min-height:36px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:99px;font-size:14.5px;font-weight:600;color:var(--ink-2);border:1px solid transparent;transition:background .15s}
 .v b{font-size:12.5px;padding:0 7px;border-radius:99px;background:var(--wash);border:1px solid var(--rule);font-weight:700;font-variant-numeric:tabular-nums}
@@ -396,10 +396,10 @@ td.co span{font-size:13.5px;color:var(--ink-3)}
   <!-- Clay -->
   <div id="tabC" role="tabpanel" aria-labelledby="t-C" class="panel" hidden>
     <div class="card pull">
-      <button class="btn btn-main" id="pullBtn">Pull leads from Clay</button>
-      <button class="btn btn-line" id="refreshBtn" type="button">↻ Refresh</button>
       <div class="pw" id="pwBox" hidden><label for="leadKey">Passcode</label><input id="leadKey" type="password" autocomplete="off" /></div>
-      <button class="btn btn-line" id="sampleBtn" type="button">Use sample leads</button>
+      <button class="btn btn-main" id="pullBtn">Pull leads from Clay</button>
+      <button class="btn btn-line btn-ic" id="refreshBtn" type="button" aria-label="Refresh leads" title="Refresh leads">↻</button>
+      <button class="btn btn-line" id="sampleBtn" type="button" hidden>Use sample leads</button>
       <span class="meta" id="pullMeta">No leads loaded</span>
       <div id="pullErr" class="note bad" hidden role="alert" style="flex-basis:100%;margin:0"></div>
     </div>
