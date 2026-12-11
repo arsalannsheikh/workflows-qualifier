@@ -397,6 +397,7 @@ td.co span{font-size:13.5px;color:var(--ink-3)}
   <div id="tabC" role="tabpanel" aria-labelledby="t-C" class="panel" hidden>
     <div class="card pull">
       <button class="btn btn-main" id="pullBtn">Pull leads from Clay</button>
+      <button class="btn btn-line" id="refreshBtn" type="button">↻ Refresh</button>
       <div class="pw" id="pwBox" hidden><label for="leadKey">Passcode</label><input id="leadKey" type="password" autocomplete="off" /></div>
       <button class="btn btn-line" id="sampleBtn" type="button">Use sample leads</button>
       <span class="meta" id="pullMeta">No leads loaded</span>
@@ -713,10 +714,10 @@ const key = () => CONFIG.leadKey || $("leadKey").value.trim();
 const hdr = () => ({ "x-lead-key": key() });
 const plain = e => (e && e.message && !/Failed to fetch|NetworkError|Load failed/i.test(e.message)) ? e.message : "Couldn't reach the n8n workflow. Check that it is running and published, then try again.";
 async function pull(){
-  if (DEMO) return;
+  if (DEMO) { pullErr(""); $("importMsg").hidden = true; setLeads(SAMPLE.map(x => ({...x})), "Demo mode · sample data"); return; }
   pullErr(""); $("importMsg").hidden = true;
   if (!key()) { pullErr("Enter the passcode first. It's the key set in the Lead Finder workflow."); $("leadKey").focus(); return; }
-  const b = $("pullBtn"); b.disabled = true; b.textContent = "Pulling…";
+  const b = $("pullBtn"); b.disabled = true; b.textContent = "Pulling…"; $("refreshBtn").disabled = true;
   $("tblWrap").hidden = true; $("none").hidden = false; $("none").innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   try {
     const res = await fetch(CONFIG.leadBaseUrl.replace(/\/$/,"") + "/lead-finder-list", { headers: hdr() });
@@ -725,15 +726,12 @@ async function pull(){
     if (!res.ok || data.ok === false) throw new Error(data.error || "The Lead Finder returned an error.");
     setLeads(data.leads || [], (data.count ?? (data.leads||[]).length) + " leads · updated " + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}));
   } catch (e) { if (/reach/.test(plain(e))) setConn("down"); pullErr(plain(e)); draw(); }
-  finally { b.disabled = false; b.textContent = "Pull leads from Clay"; }
+  finally { b.disabled = false; b.textContent = "Pull leads from Clay"; $("refreshBtn").disabled = false; }
 }
 $("pullBtn").addEventListener("click", pull);
+$("refreshBtn").addEventListener("click", pull);
 $("sampleBtn").addEventListener("click", () => { pullErr(""); setLeads(SAMPLE.map(x => ({...x})), "Sample data, not from Clay"); });
-if (DEMO) {
-  $("pullBtn").hidden = true; $("pwBox").hidden = true; $("sampleBtn").hidden = true;
-  setLeads(SAMPLE.map(x => ({...x})), "Demo mode · sample data");
-  setConn("idle");
-}
+if (DEMO) { $("pwBox").hidden = true; $("sampleBtn").hidden = true; $("refreshBtn").hidden = true; setConn("idle"); }
 $("importBtn").addEventListener("click", async () => {
   const domains = [...ticked]; if (!domains.length) return;
   const m = $("importMsg"); m.hidden = true; pullErr("");
@@ -743,8 +741,8 @@ $("importBtn").addEventListener("click", async () => {
     const res = await fetch(CONFIG.leadBaseUrl.replace(/\/$/,"") + "/lead-finder-import", { method:"POST", headers:{...hdr(),"Content-Type":"application/json"}, body:JSON.stringify({ domains }) });
     const data = await res.json();
     if (!res.ok || data.ok === false) throw new Error(data.error || "HubSpot didn't accept the import.");
-    await pull();
-    m.className = "note good"; m.textContent = `Added ${data.imported} of ${data.requested} companies to HubSpot.`; m.hidden = false;
+    leads.forEach(l => { if (domains.includes(l.domain)) l.status = "Imported"; }); ticked.clear(); draw();
+    m.className = "note good"; m.textContent = `Added ${data.imported} of ${data.requested} companies to HubSpot. Click Refresh to reload from the sheet.`; m.hidden = false;
   } catch (e) { m.className = "note bad"; m.textContent = plain(e); m.hidden = false; }
   finally { dock(); }
 });
