@@ -449,6 +449,7 @@ const CONFIG = {
   leadBaseUrl:  "https://hook.arsalansheikh.com/webhook",
   leadKey: ""
 };
+const DEMO = !(location.protocol === "file:" || /^\/live(\/|$)/.test(location.pathname));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = u => /^https?:\/\//i.test(String(u||"")) ? String(u) : "";
@@ -460,7 +461,7 @@ const usd = n => (n === "" || n == null || isNaN(Number(n))) ? "—" : "$" + Num
   const h = items.map(t => `<span class="chip-m"><i></i>${t}</span>`).join("");
   $("marquee").innerHTML = h + h;
 })();
-function setConn(s){ const c = $("conn"); c.dataset.s = s; $("connText").textContent = s === "ok" ? "n8n workflow responding" : s === "down" ? "n8n workflow not reachable" : "n8n workflow"; }
+function setConn(s){ const c = $("conn"); if (DEMO) { c.dataset.s = "idle"; $("connText").textContent = "Demo mode · sample data"; return; } c.dataset.s = s; $("connText").textContent = s === "ok" ? "n8n workflow responding" : s === "down" ? "n8n workflow not reachable" : "n8n workflow"; }
 
 /* Tabs */
 function moveInd(){ const a = document.querySelector('.tab[aria-selected="true"]'), i = $("ind"); i.style.width = a.offsetWidth + "px"; i.style.transform = `translateX(${a.offsetLeft - 4}px)`; }
@@ -475,7 +476,7 @@ document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", 
 window.addEventListener("resize", moveInd); window.addEventListener("load", moveInd);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
 moveInd();
-if (!CONFIG.leadKey) $("pwBox").hidden = false;
+if (!DEMO && !CONFIG.leadKey) $("pwBox").hidden = false;
 
 /* Shared result view */
 const LINES = { outbound:["Outbound","TAM above 20k and LTV above $5k"], abm:["ABM","TAM below 20k and LTV above $50k"], revops:["RevOps","Tech Seed to C, or service firm with 50+ staff"] };
@@ -712,6 +713,7 @@ const key = () => CONFIG.leadKey || $("leadKey").value.trim();
 const hdr = () => ({ "x-lead-key": key() });
 const plain = e => (e && e.message && !/Failed to fetch|NetworkError|Load failed/i.test(e.message)) ? e.message : "Couldn't reach the n8n workflow. Check that it is running and published, then try again.";
 async function pull(){
+  if (DEMO) return;
   pullErr(""); $("importMsg").hidden = true;
   if (!key()) { pullErr("Enter the passcode first. It's the key set in the Lead Finder workflow."); $("leadKey").focus(); return; }
   const b = $("pullBtn"); b.disabled = true; b.textContent = "Pulling…";
@@ -727,9 +729,15 @@ async function pull(){
 }
 $("pullBtn").addEventListener("click", pull);
 $("sampleBtn").addEventListener("click", () => { pullErr(""); setLeads(SAMPLE.map(x => ({...x})), "Sample data, not from Clay"); });
+if (DEMO) {
+  $("pullBtn").hidden = true; $("pwBox").hidden = true; $("sampleBtn").hidden = true;
+  setLeads(SAMPLE.map(x => ({...x})), "Demo mode · sample data");
+  setConn("idle");
+}
 $("importBtn").addEventListener("click", async () => {
   const domains = [...ticked]; if (!domains.length) return;
   const m = $("importMsg"); m.hidden = true; pullErr("");
+  if (DEMO) { m.className = "note"; m.textContent = "Demo mode: nothing is sent to HubSpot. The private version imports matched companies for real."; m.hidden = false; return; }
   const b = $("importBtn"); b.disabled = true; b.textContent = "Adding…";
   try {
     const res = await fetch(CONFIG.leadBaseUrl.replace(/\/$/,"") + "/lead-finder-import", { method:"POST", headers:{...hdr(),"Content-Type":"application/json"}, body:JSON.stringify({ domains }) });
