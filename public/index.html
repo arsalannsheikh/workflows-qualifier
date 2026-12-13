@@ -611,6 +611,7 @@ form.addEventListener("submit", async e => {
   e.preventDefault(); offline.hidden = true;
   const payload = validate(); if (!payload) return;
   last = payload;
+  if (DEMO) { renderQ(scoreLocally(payload), "Demo: scored in your browser, nothing is sent", payload); return; }
   submitBtn.disabled = true; submitBtn.textContent = "Scoring…";
   try {
     const res = await fetch(CONFIG.qualifierUrl, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
