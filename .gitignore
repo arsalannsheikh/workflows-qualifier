@@ -1,0 +1,16 @@
+# secrets
+.env
+.env.*
+*.key
+*.pem
+
+# n8n exports until they are cleaned
+workflows/*.json
+!workflows/clean/*.json
+
+# system / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.wrangler/
+node_modules/
