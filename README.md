@@ -29,13 +29,13 @@ The same page runs in two modes depending on the path. The public demo uses the 
 | `public/sample-leads.json` | Invented sample leads for the demo |
 | `public/_headers` | Security headers for Cloudflare |
 | `wrangler.jsonc` | Cloudflare static-assets deploy config |
-| `workflows/clean/Qualifier.json` | n8n workflow: scores a manually entered company, adds a short summary, writes to HubSpot and Google Sheets, notifies Slack |
-| `workflows/clean/Lead-Finder-API-V2.json` | n8n workflow: lists Clay leads for the app and imports selected Matched rows to HubSpot |
-| `workflows/clean/Clay-Callback.json` | n8n workflow: earlier Clay callback with a Slack alert |
+| `n8n/Qualifier.json` | n8n workflow: scores a manually entered company, adds a short summary, writes to HubSpot and Google Sheets, notifies Slack |
+| `n8n/Lead-Finder-API-V2.json` | n8n workflow: lists Clay leads for the app and imports selected Matched rows to HubSpot |
+| `n8n/Clay-Callback.json` | n8n workflow: earlier Clay callback with a Slack alert |
 
 ## Workflows
 
-The n8n exports in `workflows/clean/` are cleaned: webhook URLs, sheet IDs, credential references and instance IDs were removed or replaced with placeholders. To use one, import it into n8n, create your own credentials, and replace `YOUR_SHEET_ID`, the Slack and Clay placeholders, and `CHANGE_ME` in the key check.
+The n8n exports in `n8n/` are cleaned: webhook URLs, sheet IDs, credential references and instance IDs were removed or replaced with placeholders. To use one, import it into n8n, create your own credentials, and replace `YOUR_SHEET_ID`, the Slack and Clay placeholders, and `CHANGE_ME` in the key check.
 
 ## Stack
 
