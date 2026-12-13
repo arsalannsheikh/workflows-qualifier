@@ -1,0 +1,88 @@
+{
+  "name": "Clay Callback",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clay-callback",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ed4ac43f-ac66-4254-9648-f809c0853b65",
+      "name": "Webhook",
+      "webhookId": "4adfe10f-621d-46d6-8550-c617819563fe"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst d = {\n  email: b.email || \"\",\n  company_name: b.company_name || \"\",\n  employees_clay: b.employees_clay ?? \"\",\n  industry_clay: b.industry_clay ?? \"\",\n  description_clay: b.description_clay ?? \"\",\n  received_at: new Date().toISOString()\n};\nd.slack_text = [\n  \"*Clay enrichment added* for \" + d.email,\n  \"Company: \" + d.company_name + \" | Employees: \" + d.employees_clay + \" | Industry: \" + d.industry_clay,\n  d.description_clay\n].join(\"\\n\");\nreturn [{ json: d }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3f91194d-3daf-4303-bd2a-42cf4d69605f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slack_text }) }}",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "42e7d6b8-0609-45af-a2c4-160d2ccb36c1",
+      "name": "Slack Notify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        432,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Slack Notify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}
