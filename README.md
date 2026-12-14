@@ -3,7 +3,6 @@
 A working lead qualifier that scores companies against published Outbound, ABM and RevOps criteria and sends the matches to HubSpot, with Slack alerts.
 
 **Live demo:** https://qualifier.arsalansheikh.com (sample data only)
-**Case study:** add your portfolio link here
 
 > Unofficial portfolio project. It is built on the publicly published service criteria of Workflows.io and is not affiliated with or endorsed by them. Results are indicative; final fit is confirmed on a discovery call.
 
