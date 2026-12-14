@@ -40,12 +40,6 @@ The n8n exports in `n8n/` are cleaned: webhook URLs, sheet IDs, credential refer
 
 Static HTML on Cloudflare Pages, n8n (Docker on an Oracle Ubuntu server behind a Cloudflare Tunnel), Clay, Google Sheets, HubSpot, Slack, Groq (short company summaries in the manual qualifier).
 
-## Known limits
-
-- Clay auto-run needs to be force-run at the moment.
-- Some company data (for example market size) is estimated, and the app does not yet show a confidence note.
-- The live version depends on one small server, so it can be offline. The demo does not.
-
 ## Safety notes
 
 - No keys, passcodes or webhook secrets are stored in this repo. They live in n8n credentials and server settings.
